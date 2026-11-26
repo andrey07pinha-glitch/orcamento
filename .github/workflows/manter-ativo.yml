@@ -1,6 +1,8 @@
 name: Manter banco ativo
 # O plano gratuito do Supabase pausa o banco depois de 7 dias sem uso.
 # Este agendamento faz uma consulta leve a cada 2 dias para ele não pausar.
+# Obs.: desde 2026 o Supabase bloqueia a rota raiz /rest/v1/ para a chave anon (dava erro 401),
+# por isso a consulta agora chama a função ln_ping, que toca o banco de verdade.
 on:
   schedule:
     - cron: '17 11 */2 * *'
@@ -10,5 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -fsS -o /dev/null -w "%{http_code}\n" "https://hneqbjwsjnptencahosf.supabase.co/rest/v1/" \
-            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuZXFiandzam5wdGVuY2Fob3NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMTc1MjEsImV4cCI6MjEwODY5MzUyMX0.vMKPuh9FSdh5Gab6Cga0qvIbKs2jBqn6cgdtQlmIaPI" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuZXFiandzam5wdGVuY2Fob3NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMTc1MjEsImV4cCI6MjEwODY5MzUyMX0.vMKPuh9FSdh5Gab6Cga0qvIbKs2jBqn6cgdtQlmIaPI"
+          curl -fsS -X POST "https://hneqbjwsjnptencahosf.supabase.co/rest/v1/rpc/ln_ping" \
+            -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuZXFiandzam5wdGVuY2Fob3NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMTc1MjEsImV4cCI6MjEwODY5MzUyMX0.vMKPuh9FSdh5Gab6Cga0qvIbKs2jBqn6cgdtQlmIaPI" \
+            -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuZXFiandzam5wdGVuY2Fob3NmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMTc1MjEsImV4cCI6MjEwODY5MzUyMX0.vMKPuh9FSdh5Gab6Cga0qvIbKs2jBqn6cgdtQlmIaPI" \
+            -H "Content-Type: application/json" \
+            -d '{}'
